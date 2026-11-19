@@ -4,7 +4,13 @@ module top (
     input  wire       rx,
     output wire       tx,
     output wire [3:0] led,
-    output wire       buzzer
+    output wire       buzzer,
+
+
+// 7-Segment display
+output wire [6:0] seg,
+output wire [3:0] an,
+output wire       dp
 );
 
     // ============================================
@@ -58,6 +64,18 @@ module top (
     wire        classify_start;
     wire        tx_start;
     wire [2:0]  fsm_state;
+
+    // ============================================================
+    // 7-Segment display : Always show "AJOU"
+    // ============================================================
+
+
+    seven_seg_controller u_seven_seg (
+    .clk (clk),
+    .seg (seg),
+    .an  (an),
+    .dp  (dp)
+    );
 
     // ============================================
     // attention_engine 내부 체이닝 신호
