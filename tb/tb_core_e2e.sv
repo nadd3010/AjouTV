@@ -1,6 +1,5 @@
 `timescale 1ns / 1ps
 
-// ============================================================================
 // tb_core_e2e : UART/슬라이딩 윈도우를 제외한 코어 데이터패스(top.sv 와 같은 배선)를 골든 모델 벡터와 비교한다.
 //   main_sequencer -> qkv_transform -> score_compute -> softmax_lut -> attn_output -> fc_layer -> argmax / cause_identifier
 //
@@ -8,7 +7,6 @@
 //   수정한 RTL(res_square) : +define+PATCHED   (fc_layer 에 x 포트를 연결)
 //   현재 main RTL          : (define 없음)
 // 단계별(q, k, v, score, attn_weight, attn_out, z, label, cause) 불일치 개수와 처음 몇 건을 출력한다.
-// ============================================================================
 module tb_core_e2e;
 
     localparam MAXW = 1024;
@@ -173,10 +171,8 @@ module tb_core_e2e;
             if (timeout > lat_max) lat_max = timeout;
             lat_sum = lat_sum + timeout;
             */
-            // =====================================================
             // Core Latency Measurement
             // window_ready -> classify_done
-            // =====================================================
 
             // 입력 윈도우 준비 완료 시점
             @(posedge clk);
@@ -265,9 +261,7 @@ module tb_core_e2e;
         $display(" Core datapath check: %0d windows", n);
         for (s = 0; s < 9; s = s + 1)
             $display("  %0s : mismatched windows %0d / %0d  %0s", sname[s], bad[s], n, (bad[s] == 0) ? "PASS" : "FAIL");
-        // =====================================================
         // Latency & Throughput Summary
-        // =====================================================
 
         avg_latency_cycles = lat_sum * 1.0 / n;
 

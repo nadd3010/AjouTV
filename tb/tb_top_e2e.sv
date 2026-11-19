@@ -36,9 +36,7 @@ module tb_top_e2e;
     initial clk = 0;
     always #(CLK_PERIOD/2) clk = ~clk;
 
-    // =====================================================
     // 1. Golden Model Vectors
-    // =====================================================
     reg [15:0] nmem [0:1];
     reg [7:0] ubytes [0:MAXT*4-1];
     reg [15:0] ewin [0:MAXW*16-1];
@@ -47,9 +45,7 @@ module tb_top_e2e;
 
     integer T, W;
 
-    // =====================================================
     // 2. Verification Counters
-    // =====================================================
     integer resp_count;
     integer resp_win_bad;
     integer win_bad;
@@ -60,14 +56,12 @@ module tb_top_e2e;
 
     reg finished_flag = 0;
 
-    // =====================================================
     // 3. Performance Measurement
     //
     // 마지막 센서 시점의 첫 UART Start Bit
     // window_ready
     // classify_done
     // 마지막 UART 응답 Stop Bit 종료
-    // =====================================================
     realtime sample_start_ns [0:MAXW-1];
     realtime window_ready_ns [0:MAXW-1];
     realtime classify_done_ns [0:MAXW-1];
@@ -84,9 +78,7 @@ module tb_top_e2e;
     real completion_interval_ns;
     real system_throughput;
 
-    // =====================================================
     // 4. UART Send
-    // =====================================================
     task uart_send(input [7:0] data);
         integer i;
         begin
@@ -103,11 +95,9 @@ module tb_top_e2e;
         end
     endtask
 
-    // =====================================================
     // 5. UART Receive
     //
     // 마지막 대기 후 Stop Bit 중앙에 도달
-    // =====================================================
     task uart_receive(output [7:0] data);
         integer i;
         begin
@@ -124,9 +114,7 @@ module tb_top_e2e;
         end
     endtask
 
-    // =====================================================
     // 6. Window Ready Timestamp
-    // =====================================================
     always @(posedge uut.window_ready) begin
         if (ready_count < MAXW) begin
             window_ready_ns[ready_count] = $realtime;
@@ -134,9 +122,7 @@ module tb_top_e2e;
         ready_count = ready_count + 1;
     end
 
-    // =====================================================
     // 7. Classification Done Timestamp
-    // =====================================================
     always @(posedge uut.classify_done) begin
         if (classify_count < MAXW) begin
             classify_done_ns[classify_count] = $realtime;
@@ -144,9 +130,7 @@ module tb_top_e2e;
         classify_count = classify_count + 1;
     end
 
-    // =====================================================
     // 8. Input Path Golden Check
-    // =====================================================
     always @(posedge uut.attn_start) begin : cap_win
         integer s, t, bad;
 
@@ -184,9 +168,7 @@ module tb_top_e2e;
         attn_count = attn_count + 1;
     end
 
-    // =====================================================
     // 9. Core Golden Check
-    // =====================================================
     always @(posedge uut.tx_start) begin : cap_z
 
         if (txs_count < W) begin
@@ -209,9 +191,7 @@ module tb_top_e2e;
         txs_count = txs_count + 1;
     end
 
-    // =====================================================
     // 10. UART Response Receiver
-    // =====================================================
     task run_receiver;
 
         integer r, j, bad;
@@ -260,11 +240,9 @@ module tb_top_e2e;
         end
     endtask
 
-    // =====================================================
     // 11. UART Input Sender
     //
     // 4바이트 최신 센서 시점의 송신 시작 시각 기록
-    // =====================================================
     task run_sender;
 
         integer k, s, wd;
@@ -303,14 +281,10 @@ module tb_top_e2e;
         end
     endtask
 
-    // =====================================================
     // 12. Main Test
-    // =====================================================
     initial begin
 
-        // ---------------------------------------------
         // Load Golden Vectors
-        // ---------------------------------------------
         $readmemh("../python/kit_e2e/e2e_n.mem", nmem);
 
         T = nmem[0];
@@ -363,9 +337,7 @@ module tb_top_e2e;
             response_done_ns[r] = 0;
         end
 
-        // ---------------------------------------------
         // Reset
-        // ---------------------------------------------
         rst_n = 0;
         rx = 1'b1;
 
@@ -378,9 +350,7 @@ module tb_top_e2e;
             T, W
         );
 
-        // ---------------------------------------------
         // Run sender / receiver
-        // ---------------------------------------------
         fork
             run_sender;
             run_receiver;
@@ -388,9 +358,7 @@ module tb_top_e2e;
 
         #(BIT_PERIOD * 5);
 
-        // ---------------------------------------------
         // Functional Verification Summary
-        // ---------------------------------------------
         $display("");
         $display("========================================");
         $display(" INTEGRATION FUNCTIONAL CHECK");
@@ -416,9 +384,7 @@ module tb_top_e2e;
         else
             $fatal(1, "[RESULT] FUNCTIONAL FAIL");
 
-        // ---------------------------------------------
         // Performance Statistics
-        // ---------------------------------------------
         for (int r = 0; r < W; r++) begin
 
             infer_ns =
@@ -482,9 +448,7 @@ module tb_top_e2e;
         $display(" Avg : %.3f us", e2e_sum_ns / W / 1000.0);
         $display(" Max : %.3f us", e2e_max_ns / 1000.0);
 
-        // ---------------------------------------------
         // Sustained Throughput
-        // ---------------------------------------------
         if (W > 1) begin
 
             completion_interval_ns =
@@ -525,9 +489,7 @@ module tb_top_e2e;
 `endif
     end
 
-    // =====================================================
     // 13. Global Timeout
-    // =====================================================
     initial begin
         #(64'd3000000 * 100);
 

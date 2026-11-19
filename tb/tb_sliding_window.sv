@@ -68,9 +68,7 @@ module tb_sliding_window;
         rst_n = 1;
         #(CLK_PERIOD * 5);
 
-        // =============================================================
         // Test 1: 최초 4개 시점이 채워지기 전에는 window_ready가 뜨면 안 됨
-        // =============================================================
         $display("=== Test 1: No ready before 4 timesteps ===");
 
         // 시점 A: sensor0~3 = [0x0100, 0x0200, 0x0300, 0x0400]
@@ -100,14 +98,12 @@ module tb_sliding_window;
         $display(">>> Test 1 PASSED <<<");
         #(CLK_PERIOD * 3);
 
-        // =============================================================
         // Test 2: 4번째 시점 입력 → 최초 window_ready 발생 및 내용 검증
         //   window[sensor][time], time0=가장 오래된 시점 A, time3=최신 시점 D
         //   row0 = sensor0 시계열 = [A0, B0, C0, D0]
         //   row1 = sensor1 시계열 = [A1, B1, C1, D1]
         //   row2 = sensor2 시계열 = [A2, B2, C2, D2]
         //   row3 = sensor3 시계열 = [A3, B3, C3, D3]
-        // =============================================================
         $display("=== Test 2: First full window ===");
 
         // 시점 D: [0x0D00, 0x0E00, 0x0F00, 0x1000]
@@ -141,10 +137,8 @@ module tb_sliding_window;
         else          $display(">>> Test 2 FAILED <<<");
         #(CLK_PERIOD * 3);
 
-        // =============================================================
         // Test 3: 5번째 시점(E) 입력 → time-shift 검증 (A 탈락)
         //   row_i = [B_i, C_i, D_i, E_i]
-        // =============================================================
         $display("=== Test 3: Time shift (5th timestep) ===");
 
         // 시점 E: [0xAA00, 0xBB00, 0xCC00, 0xDD00]
@@ -177,10 +171,8 @@ module tb_sliding_window;
         else          $display(">>> Test 3 FAILED <<<");
         #(CLK_PERIOD * 3);
 
-        // =============================================================
         // Test 4: 6번째 시점(F) 입력 → 연속 shift 검증 (B 탈락)
         //   row_i = [C_i, D_i, E_i, F_i]
-        // =============================================================
         $display("=== Test 4: Time shift (6th timestep) ===");
 
         // 시점 F: [0x1100, 0x2200, 0x3300, 0x4400]
@@ -213,9 +205,7 @@ module tb_sliding_window;
         else          $display(">>> Test 4 FAILED <<<");
         #(CLK_PERIOD * 3);
 
-        // =============================================================
         // Test 5: 리셋 후 재충전 → time_filled/window_ready가 정상 초기화되는지
-        // =============================================================
         $display("=== Test 5: Reset and refill ===");
         rst_n = 0;
         #(CLK_PERIOD * 3);

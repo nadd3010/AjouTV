@@ -3,9 +3,7 @@
 
 module tb_cause_identifier;
 
-    // =====================================================
     // 1. 입출력 신호
-    // =====================================================
     logic clk;
     logic rst_n;
 
@@ -17,9 +15,7 @@ module tb_cause_identifier;
 
     integer errors;
 
-    // =====================================================
     // 2. DUT
-    // =====================================================
     cause_identifier dut (
         .clk(clk),
         .rst_n(rst_n),
@@ -31,12 +27,10 @@ module tb_cause_identifier;
     // 100MHz Clock
     always #5 clk = ~clk;
 
-    // =====================================================
     // 3. 자동 검증 Task
     //
     // Clock 1: col_sum 갱신
     // Clock 2: cause_index 갱신
-    // =====================================================
     task automatic check_case (
         input string test_name,
         input logic [17:0] exp0,
@@ -107,9 +101,7 @@ module tb_cause_identifier;
 
     endtask
 
-    // =====================================================
     // 4. Test Scenarios
-    // =====================================================
     initial begin
 
         clk    = 0;
@@ -127,13 +119,11 @@ module tb_cause_identifier;
         repeat (3) @(negedge clk);
         rst_n = 1;
 
-        // -------------------------------------------------
         // Test Case 1: Sensor 1 최대
         //
         // Expected:
         // col_sum = [40, 4000, 80, 20]
         // cause_index = 1
-        // -------------------------------------------------
         @(negedge clk);
 
         for (int i = 0; i < 4; i++) begin
@@ -152,7 +142,6 @@ module tb_cause_identifier;
             2'd1
         );
 
-        // -------------------------------------------------
         // Test Case 2: Overflow Check
         //
         // unsigned 합산 기준
@@ -160,7 +149,6 @@ module tb_cause_identifier;
         // col_sum[3] = 262140
         //
         // Expected cause_index = 3
-        // -------------------------------------------------
         @(negedge clk);
 
         for (int i = 0; i < 4; i++) begin
@@ -181,13 +169,11 @@ module tb_cause_identifier;
             2'd3
         );
 
-        // -------------------------------------------------
         // Test Case 3: Sensor 2 최대
         //
         // Expected:
         // col_sum = [1200, 3200, 8000, 600]
         // cause_index = 2
-        // -------------------------------------------------
         @(negedge clk);
 
         for (int i = 0; i < 4; i++) begin
@@ -206,7 +192,6 @@ module tb_cause_identifier;
             2'd2
         );
 
-        // -------------------------------------------------
         // Test Case 4: 동일한 최대값
         //
         // Sensor 0과 Sensor 2가 동점이면
@@ -215,7 +200,6 @@ module tb_cause_identifier;
         // Expected:
         // col_sum = [400, 200, 400, 100]
         // cause_index = 0
-        // -------------------------------------------------
         @(negedge clk);
 
         for (int i = 0; i < 4; i++) begin
@@ -234,9 +218,7 @@ module tb_cause_identifier;
             2'd0
         );
 
-        // =================================================
         // 5. Final Result
-        // =================================================
         $display("");
         $display("========================================");
         $display(" Cause Identifier Pipeline Test");

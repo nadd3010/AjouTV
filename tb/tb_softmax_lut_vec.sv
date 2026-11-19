@@ -1,9 +1,7 @@
 `timescale 1ns / 1ps
 
-// ============================================================================
 // tb_softmax_lut_vec : 골든 모델의 score(exp_score.mem)를 softmax_lut 에 직접 넣고 attn_weight(exp_aw.mem)와 비교.
 //   상류 모듈의 영향 없이 softmax_lut 만 검증한다.  (make_rtl_vectors.py 가 만든 키트가 있는 폴더에서 실행)
-// ============================================================================
 module tb_softmax_lut_vec;
 
     localparam MAXW = 1024;

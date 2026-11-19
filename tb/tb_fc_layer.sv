@@ -1,10 +1,8 @@
 `timescale 1ns / 1ps
 
-// ============================================================================
 // tb_fc_layer (res_square 구조용으로 교체한 단위 테스트)
 //   골든 모델이 만든 attn_out(exp_ao.mem)과 window(vec_x.mem)를 fc_layer 에 직접 넣고 z(exp_z.mem)와 비교한다.
 //   상류 모듈의 영향 없이 fc_layer 만 검증한다.  (make_rtl_vectors.py 가 만든 키트가 있는 폴더에서 실행)
-// ============================================================================
 module tb_fc_layer;
 
     localparam MAXW = 1024;

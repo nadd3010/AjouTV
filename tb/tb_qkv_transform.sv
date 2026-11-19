@@ -3,9 +3,7 @@
 
 module tb_qkv_transform;
 
-    // =====================================================
     // 1. 입출력 신호
-    // =====================================================
     logic clk;
     logic rst_n;
     logic start;
@@ -30,9 +28,7 @@ module tb_qkv_transform;
     integer cycles;
     integer errors;
 
-    // =====================================================
     // 2. DUT 연결
-    // =====================================================
     qkv_transform dut (
         .clk(clk),
         .rst_n(rst_n),
@@ -47,9 +43,7 @@ module tb_qkv_transform;
     // 100MHz clock
     always #5 clk = ~clk;
 
-    // =====================================================
     // 3. 테스트
-    // =====================================================
     initial begin
 
         clk = 0;
@@ -68,9 +62,7 @@ module tb_qkv_transform;
             end
         end
 
-        // -------------------------------------------------
         // Reset
-        // -------------------------------------------------
         repeat (3) @(negedge clk);
         rst_n = 1;
 
@@ -78,9 +70,7 @@ module tb_qkv_transform;
         x[0][0] = 16'h0100; // 1.0
         x[1][1] = 16'h0280; // 2.5
 
-        // -------------------------------------------------
         // ROM 데이터 확인
-        // -------------------------------------------------
         $display("========================================");
         $display(" QKV Transform Pipeline Test");
         $display(" Clock : 100MHz (10ns)");
@@ -98,7 +88,6 @@ module tb_qkv_transform;
             end
         end
 
-        // -------------------------------------------------
         // Golden Reference 계산
         //
         // Q = X * W_Q
@@ -107,7 +96,6 @@ module tb_qkv_transform;
         //
         // 각 연산은 signed 16x16 곱셈을 누적한 뒤
         // [23:8] 비트를 출력
-        // -------------------------------------------------
         for (int r = 0; r < 4; r++) begin
             for (int c = 0; c < 4; c++) begin
 
@@ -138,18 +126,14 @@ module tb_qkv_transform;
             end
         end
 
-        // -------------------------------------------------
         // Start pulse
-        // -------------------------------------------------
         @(negedge clk);
         start = 1'b1;
 
         @(negedge clk);
         start = 1'b0;
 
-        // -------------------------------------------------
         // Wait for done (timeout: 100 clocks)
-        // -------------------------------------------------
         while (done !== 1'b1 && cycles < 100) begin
             @(negedge clk);
             cycles = cycles + 1;
@@ -161,9 +145,7 @@ module tb_qkv_transform;
         $display("[INFO] done asserted");
         $display("[INFO] Wait cycles = %0d", cycles);
 
-        // -------------------------------------------------
         // Compare all 48 outputs
-        // -------------------------------------------------
         for (int r = 0; r < 4; r++) begin
             for (int c = 0; c < 4; c++) begin
 
@@ -191,9 +173,7 @@ module tb_qkv_transform;
             end
         end
 
-        // -------------------------------------------------
         // done pulse width 확인
-        // -------------------------------------------------
         @(negedge clk);
 
         if (done !== 1'b0) begin
@@ -201,9 +181,7 @@ module tb_qkv_transform;
             errors++;
         end
 
-        // -------------------------------------------------
         // Result
-        // -------------------------------------------------
         $display("========================================");
         $display(" Total output elements : 48");
         $display(" Mismatch count        : %0d", errors);
