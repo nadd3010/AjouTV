@@ -1,7 +1,6 @@
 
 `timescale 1ns / 1ps
 
-// ============================================================
 // seven_seg_controller
 // Basys3 4-digit 7-Segment : "AJOU" always ON
 //
@@ -15,7 +14,6 @@
 // Left to right : A J O U
 //
 // No reset needed: operates independently of main system FSM.
-// ============================================================
 
 module seven_seg_controller (
     input  wire       clk,

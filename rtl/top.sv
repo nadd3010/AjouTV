@@ -13,9 +13,7 @@ output wire [3:0] an,
 output wire       dp
 );
 
-    // ============================================
     // 내부 신호 선언
-    // ============================================
 
     // sensor_interface
     wire [7:0]  uart_data_out;
@@ -65,9 +63,7 @@ output wire       dp
     wire        tx_start;
     wire [2:0]  fsm_state;
 
-    // ============================================================
     // 7-Segment display : Always show "AJOU"
-    // ============================================================
 
 
     seven_seg_controller u_seven_seg (
@@ -77,16 +73,12 @@ output wire       dp
     .dp  (dp)
     );
 
-    // ============================================
     // attention_engine 내부 체이닝 신호
     // qkv_done → score_compute start
     // score_done → softmax_lut start
     // softmax_done → attn_output start
-    // ============================================
 
-    // ============================================
     // 모듈 인스턴스
-    // ============================================
 
     // --- sensor_interface ---
     uart_rx u_uart_rx (

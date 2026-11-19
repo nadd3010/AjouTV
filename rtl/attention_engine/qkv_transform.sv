@@ -12,9 +12,7 @@ module qkv_transform (
     output reg         done
 );
 
-    // =====================================================
     // 1. Weight ROM
-    // =====================================================
     logic [15:0] weights_rom [0:47];
 
     logic signed [15:0] w_q [0:3][0:3];
@@ -39,9 +37,7 @@ module qkv_transform (
         end
     end
 
-    // =====================================================
     // 2. FSM
-    // =====================================================
     typedef enum logic [2:0] {
         IDLE     = 3'd0,
         MUL      = 3'd1,
@@ -55,9 +51,7 @@ module qkv_transform (
     logic [1:0] row_idx;
     logic [1:0] col_idx;
 
-    // =====================================================
     // 3. Pipeline Registers
-    // =====================================================
 
     // Stage 1: 16x16 signed multiplication
     // Q/K/V 각각 4개 곱셈 결과
@@ -92,21 +86,17 @@ module qkv_transform (
         $signed({sum_v01_reg[32], sum_v01_reg}) +
         $signed({sum_v23_reg[32], sum_v23_reg});
 
-    // =====================================================
     // 4. Pipeline Datapath
     //
     // 중간 레지스터에는 비동기 Reset을 사용하지 않음.
     // FSM에 의해 MUL -> PAIR_SUM -> WRITE 순서가 보장됨.
-    // =====================================================
     always_ff @(posedge clk) begin
         if (rst_n) begin
 
             case (state)
 
-                // -----------------------------------------
                 // Stage 1: Multiplication
                 // Q/K/V 각 4개 곱셈 병렬 수행
-                // -----------------------------------------
                 MUL: begin
                     for (int d = 0; d < 4; d++) begin
 
@@ -125,10 +115,8 @@ module qkv_transform (
                     end
                 end
 
-                // -----------------------------------------
                 // Stage 2: Pair-wise Addition
                 // 각 32비트 결과를 33비트로 부호 확장
-                // -----------------------------------------
                 PAIR_SUM: begin
 
                     sum_q01_reg <=
@@ -165,9 +153,7 @@ module qkv_transform (
         end
     end
 
-    // =====================================================
     // 5. FSM and Output Control
-    // =====================================================
     always_ff @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
 
@@ -192,9 +178,7 @@ module qkv_transform (
 
             case (state)
 
-                // -----------------------------------------
                 // IDLE
-                // -----------------------------------------
                 IDLE: begin
                     row_idx <= 2'd0;
                     col_idx <= 2'd0;
@@ -203,23 +187,17 @@ module qkv_transform (
                         state <= MUL;
                 end
 
-                // -----------------------------------------
                 // Stage 1: Multiplication
-                // -----------------------------------------
                 MUL: begin
                     state <= PAIR_SUM;
                 end
 
-                // -----------------------------------------
                 // Stage 2: Pair-wise Sum
-                // -----------------------------------------
                 PAIR_SUM: begin
                     state <= WRITE;
                 end
 
-                // -----------------------------------------
                 // Stage 3: Final Sum and Output
-                // -----------------------------------------
                 WRITE: begin
 
                     // 기존 Q8.8 슬라이싱 유지
@@ -247,9 +225,7 @@ module qkv_transform (
                     end
                 end
 
-                // -----------------------------------------
                 // DONE: 완료 신호 1클럭 발생
-                // -----------------------------------------
                 DONE: begin
                     done  <= 1'b1;
                     state <= IDLE;

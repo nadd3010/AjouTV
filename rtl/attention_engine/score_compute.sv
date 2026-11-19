@@ -11,9 +11,7 @@ module score_compute (
     output reg         done
 );
 
-    // =====================================================
     // 1. FSM 정의
-    // =====================================================
     typedef enum logic [2:0] {
         IDLE     = 3'd0,
         MUL      = 3'd1,
@@ -27,9 +25,7 @@ module score_compute (
     logic [1:0] row_idx;
     logic [1:0] col_idx;
 
-    // =====================================================
     // 2. Pipeline 연산 레지스터
-    // =====================================================
 
     // Stage 1: 16x16 signed multiplication = 32 bits
     logic signed [31:0] mul0_reg;
@@ -52,7 +48,6 @@ module score_compute (
     // Scaled Dot-Product: sqrt(4) = 2
     assign shifted_mac = mac_val >>> 1;
 
-    // =====================================================
     // 3. Pipeline 데이터패스
     //
     // 중간 연산 레지스터는 비동기 리셋을 사용하지 않음.
@@ -60,14 +55,11 @@ module score_compute (
     //
     // MUL -> PAIR_SUM -> WRITE 순서로 동작하므로
     // 유효하지 않은 초기 중간값은 출력에 사용되지 않음.
-    // =====================================================
     always_ff @(posedge clk) begin
         if (rst_n) begin
             case (state)
 
-                // -----------------------------------------
                 // Stage 1: 4개 곱셈 병렬 연산
-                // -----------------------------------------
                 MUL: begin
                     mul0_reg <=
                         $signed(q[row_idx][0]) *
@@ -86,10 +78,8 @@ module score_compute (
                         $signed(k[col_idx][3]);
                 end
 
-                // -----------------------------------------
                 // Stage 2: 2개씩 부분합 계산
                 // 32비트 값을 33비트로 부호 확장
-                // -----------------------------------------
                 PAIR_SUM: begin
                     sum01_reg <=
                         $signed({mul0_reg[31], mul0_reg}) +
@@ -108,9 +98,7 @@ module score_compute (
         end
     end
 
-    // =====================================================
     // 4. FSM 및 Score 출력 제어
-    // =====================================================
     always_ff @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
             state   <= IDLE;
@@ -130,9 +118,7 @@ module score_compute (
 
             case (state)
 
-                // -----------------------------------------
                 // IDLE: 시작 신호 대기
-                // -----------------------------------------
                 IDLE: begin
                     row_idx <= 2'd0;
                     col_idx <= 2'd0;
@@ -141,23 +127,17 @@ module score_compute (
                         state <= MUL;
                 end
 
-                // -----------------------------------------
                 // Stage 1: 곱셈 결과 저장
-                // -----------------------------------------
                 MUL: begin
                     state <= PAIR_SUM;
                 end
 
-                // -----------------------------------------
                 // Stage 2: 부분합 저장
-                // -----------------------------------------
                 PAIR_SUM: begin
                     state <= WRITE;
                 end
 
-                // -----------------------------------------
                 // Stage 3: 최종 누적 및 Score 저장
-                // -----------------------------------------
                 WRITE: begin
 
                     // 기존 Scaled Dot-Product 및
@@ -182,9 +162,7 @@ module score_compute (
                     end
                 end
 
-                // -----------------------------------------
                 // DONE: 완료 신호 1클럭 발생
-                // -----------------------------------------
                 DONE: begin
                     done  <= 1'b1;
                     state <= IDLE;

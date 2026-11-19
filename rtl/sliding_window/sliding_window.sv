@@ -56,7 +56,6 @@ module sliding_window (
                 // sensor 3까지 받으면 한 시점의 데이터 완성
                 if (sensor_cnt == 2'd3) begin
 
-                    // -----------------------------------------
                     // Sensor × Time Sliding Window
                     //
                     // 각 sensor row 내부에서 time을 shift
@@ -64,7 +63,6 @@ module sliding_window (
                     // [t1 t2 t3 t4]
                     //      ↓
                     // [t2 t3 t4 t5]
-                    // -----------------------------------------
 
                     for (i = 0; i < 4; i = i + 1) begin
                         for (j = 0; j < 3; j = j + 1) begin
@@ -72,9 +70,7 @@ module sliding_window (
                         end
                     end
 
-                    // -----------------------------------------
                     // 가장 최신 시점 값을 마지막 column에 삽입
-                    // -----------------------------------------
 
                     window[0][3] <= sensor_buf[0];
                     window[1][3] <= sensor_buf[1];

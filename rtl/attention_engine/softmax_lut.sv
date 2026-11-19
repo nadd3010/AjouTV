@@ -10,9 +10,7 @@ module softmax_lut (
     output reg         done
 );
 
-    // =====================================================
     // 1. FSM
-    // =====================================================
     typedef enum logic [2:0] {
         IDLE      = 3'd0,
         FIND_MAX  = 3'd1,
@@ -29,9 +27,7 @@ module softmax_lut (
     logic [2:0] row_idx;
     logic [2:0] col_idx;
 
-    // =====================================================
     // 2. ROM
-    // =====================================================
 
     // EXP ROM: 256 entries
     logic [15:0] exp_rom [0:255];
@@ -55,9 +51,7 @@ module softmax_lut (
         $readmemh("softmax_inv_rom.mem", inv_rom);
     end
 
-    // =====================================================
     // 3. Max Finder
-    // =====================================================
     logic signed [15:0] next_max_score [0:3];
     logic signed [15:0] max_score_reg  [0:3];
 
@@ -72,9 +66,7 @@ module softmax_lut (
         end
     end
 
-    // =====================================================
     // 4. EXP Pipeline Registers
-    // =====================================================
 
     // 각 행의 EXP 합계
     logic [17:0] exp_sum [0:3];
@@ -114,9 +106,7 @@ module softmax_lut (
         end
     end
 
-    // =====================================================
     // 5. Inverse ROM & Multiplication
-    // =====================================================
 
     logic [10:0] inv_rom_index;
     logic [15:0] current_inv_val;
@@ -128,28 +118,22 @@ module softmax_lut (
     assign mul_full =
         exp_buffer[row_idx][col_idx] * current_inv_val;
 
-    // =====================================================
     // 6. EXP Pipeline Datapath
     //
     // EXP_INDEX -> EXP_READ -> EXP_ACC
     //
     // 중간 레지스터에는 비동기 리셋을 사용하지 않음.
     // 유효한 결과는 FSM 순서에 따라 사용됨.
-    // =====================================================
     always_ff @(posedge clk) begin
         if (rst_n) begin
             case (state)
 
-                // -----------------------------------------
                 // Stage 1: EXP 주소 저장
-                // -----------------------------------------
                 EXP_INDEX: begin
                     exp_index_reg <= exp_rom_index;
                 end
 
-                // -----------------------------------------
                 // Stage 2: EXP ROM 데이터 저장
-                // -----------------------------------------
                 EXP_READ: begin
                     exp_val_reg <= exp_rom[exp_index_reg];
                 end
@@ -162,9 +146,7 @@ module softmax_lut (
         end
     end
 
-    // =====================================================
     // 7. FSM & Output Registers
-    // =====================================================
     always_ff @(posedge clk or negedge rst_n) begin
 
         if (!rst_n) begin
@@ -194,9 +176,7 @@ module softmax_lut (
 
             case (state)
 
-                // -----------------------------------------
                 // IDLE
-                // -----------------------------------------
                 IDLE: begin
                     if (start) begin
 
@@ -212,9 +192,7 @@ module softmax_lut (
                     end
                 end
 
-                // -----------------------------------------
                 // FIND_MAX: 각 행의 최댓값 저장
-                // -----------------------------------------
                 FIND_MAX: begin
 
                     for (int i = 0; i < 4; i++) begin
@@ -227,25 +205,19 @@ module softmax_lut (
                     state <= EXP_INDEX;
                 end
 
-                // -----------------------------------------
                 // Stage 1: EXP 인덱스 계산
-                // -----------------------------------------
                 EXP_INDEX: begin
                     // Datapath에서 exp_index_reg 저장
                     state <= EXP_READ;
                 end
 
-                // -----------------------------------------
                 // Stage 2: EXP ROM 읽기
-                // -----------------------------------------
                 EXP_READ: begin
                     // Datapath에서 exp_val_reg 저장
                     state <= EXP_ACC;
                 end
 
-                // -----------------------------------------
                 // Stage 3: EXP 저장 및 행별 합계 누적
-                // -----------------------------------------
                 EXP_ACC: begin
 
                     exp_buffer[row_idx][col_idx]
@@ -280,9 +252,7 @@ module softmax_lut (
                     end
                 end
 
-                // -----------------------------------------
                 // CALC_INV: 행별 역수 ROM 읽기
-                // -----------------------------------------
                 CALC_INV: begin
 
                     current_inv_val <=
@@ -292,9 +262,7 @@ module softmax_lut (
                     state <= CALC_MUL;
                 end
 
-                // -----------------------------------------
                 // CALC_MUL: EXP * Inverse
-                // -----------------------------------------
                 CALC_MUL: begin
 
                     // Q8.8 * Q8.8 = Q16.16
@@ -322,9 +290,7 @@ module softmax_lut (
                     end
                 end
 
-                // -----------------------------------------
                 // DONE: 완료 펄스 발생
-                // -----------------------------------------
                 DONE: begin
 
                     done  <= 1'b1;

@@ -9,12 +9,10 @@ module cause_identifier (
     output reg  [1:0]  cause_index
 );
 
-    // =====================================================
     // 1. Stage 1: Column Sum
     //
     // 각 센서별 Attention Weight 열 합산
     // 4개 항을 2개씩 묶어 병렬 덧셈
-    // =====================================================
 
     // 16bit + 16bit = 17bit
     logic [16:0] sum01 [0:3];
@@ -44,7 +42,6 @@ module cause_identifier (
         end
     end
 
-    // =====================================================
     // 2. Stage 2: Maximum Finder
     //
     // col_sum 레지스터를 이용해 최대값 비교
@@ -56,7 +53,6 @@ module cause_identifier (
     //      두 최대값 비교
     //
     // 동점이면 작은 인덱스 우선
-    // =====================================================
 
     logic [17:0] max01_val;
     logic [17:0] max23_val;
@@ -68,9 +64,7 @@ module cause_identifier (
 
     always_comb begin
 
-        // -----------------------------------------
         // Compare 0 vs 1
-        // -----------------------------------------
         if (col_sum[0] >= col_sum[1]) begin
             max01_val = col_sum[0];
             max01_idx = 2'd0;
@@ -79,9 +73,7 @@ module cause_identifier (
             max01_idx = 2'd1;
         end
 
-        // -----------------------------------------
         // Compare 2 vs 3
-        // -----------------------------------------
         if (col_sum[2] >= col_sum[3]) begin
             max23_val = col_sum[2];
             max23_idx = 2'd2;
@@ -90,9 +82,7 @@ module cause_identifier (
             max23_idx = 2'd3;
         end
 
-        // -----------------------------------------
         // Final Maximum
-        // -----------------------------------------
         if (max01_val >= max23_val) begin
             next_cause_index = max01_idx;
         end else begin
@@ -101,12 +91,10 @@ module cause_identifier (
 
     end
 
-    // =====================================================
     // 3. Pipeline Registers
     //
     // Stage 1: Column Sum 저장
     // Stage 2: Cause Index 저장
-    // =====================================================
 
     always_ff @(posedge clk or negedge rst_n) begin
 
@@ -120,19 +108,15 @@ module cause_identifier (
 
         end else begin
 
-            // -----------------------------------------
             // Stage 1: 열 합산 결과 저장
-            // -----------------------------------------
             for (int j = 0; j < 4; j++) begin
                 col_sum[j] <= next_col_sum[j];
             end
 
-            // -----------------------------------------
             // Stage 2: 최대 기여 센서 저장
             //
             // Nonblocking Assignment 특성상
             // 이전 클럭에서 저장된 col_sum을 사용
-            // -----------------------------------------
             cause_index <= next_cause_index;
 
         end
